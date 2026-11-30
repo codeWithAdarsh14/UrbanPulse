@@ -90,11 +90,13 @@ const createEvent = async (req, res) => {
 // Query params: page (default 1), limit (default 20)
 // ---------------------------------------------------------------------------
 const getEvents = async (req, res) => {
+  // Clamp pagination inputs so clients cannot request negative pages or unbounded batch sizes
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const skip = (page - 1) * limit;
 
   try {
+    // Run paginated query and total document count concurrently
     const [events, total] = await Promise.all([
       Event.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
       Event.countDocuments()
@@ -150,6 +152,8 @@ const getNearbyEvents = async (req, res) => {
   }
 
   try {
+    // $near relies on the 2dsphere index on Event.location and returns results sorted by proximity;
+    // GeoJSON coordinates must be ordered [longitude, latitude]
     const events = await Event.find({
       location: {
         $near: {
@@ -184,6 +188,7 @@ const getNearbyEvents = async (req, res) => {
 const getEventById = async (req, res) => {
   const { id } = req.params;
 
+  // Reject malformed ObjectIds before querying to return 400 rather than a Mongoose CastError
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({
       status: 'error',
