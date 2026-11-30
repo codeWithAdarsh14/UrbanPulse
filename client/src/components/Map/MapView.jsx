@@ -273,6 +273,7 @@ export default function MapView({
           : currentCenterRef.current);
       if (!loc || typeof loc.latitude !== 'number' || typeof loc.longitude !== 'number') return;
 
+      // Sequence token ensures only the latest in-flight nearby query updates state
       const currentSeq = ++fetchSeqRef.current;
       lastFetchedPosRef.current = { latitude: loc.latitude, longitude: loc.longitude };
 
@@ -445,6 +446,7 @@ export default function MapView({
       setCurrentCenter({ latitude, longitude });
       setCurrentZoom(zoom);
 
+      // Skip moveend refetch when the camera was moved programmatically (e.g. search selection)
       if (isProgrammaticMoveRef.current) {
         isProgrammaticMoveRef.current = false;
         return;
@@ -599,6 +601,7 @@ export default function MapView({
     GLA_CAMPUS_CENTER.latitude,
     GLA_CAMPUS_CENTER.longitude
   );
+  // Only render GLA campus landmarks when zoomed in (>=14) within 25 km of campus
   const showCampusLandmarks = distFromGLA <= 25 && currentZoom >= 14;
 
   /* ── Filtered data ── */

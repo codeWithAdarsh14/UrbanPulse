@@ -29,6 +29,11 @@ function getInitialPage() {
   return 'home';
 }
 
+/**
+ * Client-side router backed by the browser History API (`pushState` / `popstate`)
+ * rather than an external router library, switching between public pages and the
+ * auth-protected Operations Console (`/app`).
+ */
 function UrbanPulseRouter() {
   const { user, isAuthenticated, loading, logout, updateUser } = useAuth();
   const [currentPage, setCurrentPage] = useState(getInitialPage);
@@ -58,6 +63,7 @@ function UrbanPulseRouter() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Handle in-page anchors on home
+    // Short timeout gives LandingPage a render tick to mount section elements before scrolling
     if (page === 'events') {
       setTimeout(() => {
         const el = document.getElementById('events');

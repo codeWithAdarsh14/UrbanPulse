@@ -102,6 +102,8 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
   const cityDisplayName = rawCity || 'Metropolitan Area';
   const metropolitanTitle = rawCity ? `${rawCity} Metropolitan` : 'Metropolitan Region';
 
+  // Poll live AQI telemetry whenever the active city changes and refresh every 10 minutes.
+  // Uses both AbortController and a monotonic request ID to discard stale responses on rapid switches.
   useEffect(() => {
     let isMounted = true;
     let inFlightController = null;
