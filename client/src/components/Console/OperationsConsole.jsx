@@ -10,6 +10,53 @@ import { fetchLiveCityAQI } from '../../services/aqiService';
 import '../../App.css';
 
 /**
+ * Extracts a clean city name from a geocoded address string
+ * e.g. "Mathura, Uttar Pradesh" -> "Mathura"
+ * "Civil Lines, New Delhi, Delhi" -> "Delhi" or "New Delhi"
+ */
+function extractCityName(locationStr) {
+  if (!locationStr || typeof locationStr !== 'string') return '';
+  const parts = locationStr.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return parts[0];
+
+  // If there are multiple parts, typically the second-to-last or first part is city.
+  // Standard Indian geocoded address format: "Locality, City, State/Country"
+  // If last part is country ("India"), examine earlier parts
+  const filtered = parts.filter(
+    (p) => !['india', 'bharat'].includes(p.toLowerCase())
+  );
+
+  if (filtered.length === 0) return parts[0];
+  if (filtered.length === 1) return filtered[0];
+
+  // If filtered has [Locality, City, State], city is at filtered[1] or filtered[0]
+  // E.g. "GLA University, Mathura" -> "Mathura"
+  // "Mathura, UP" -> "Mathura"
+  // "South Extension, New Delhi" -> "New Delhi"
+  if (filtered.length >= 2) {
+    // If first item contains university/college/station/road/sector, prefer the 2nd
+    const firstLower = filtered[0].toLowerCase();
+    if (
+      firstLower.includes('university') ||
+      firstLower.includes('college') ||
+      firstLower.includes('campus') ||
+      firstLower.includes('sector') ||
+      firstLower.includes('road') ||
+      firstLower.includes('marg') ||
+      firstLower.includes('nagar') ||
+      firstLower.includes('enclave') ||
+      firstLower.includes('colony')
+    ) {
+      return filtered[1];
+    }
+    return filtered[0];
+  }
+
+  return filtered[0];
+}
+
+/**
  * OperationsConsole — Full Civic Operations & Intelligence Console
  * Renders the 3-panel operations dashboard when the user is authorized.
  */
@@ -48,6 +95,11 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
     loading: true,
     status: 'unavailable',
   });
+
+  // Dynamic live city calculation for panel header and CTAs
+  const rawCity = extractCityName(activeLocationName);
+  const cityDisplayName = rawCity || 'Metropolitan Area';
+  const metropolitanTitle = rawCity ? `${rawCity} Metropolitan` : 'Metropolitan Region';
 
   useEffect(() => {
     let isMounted = true;
@@ -313,7 +365,7 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
           <div className="up-right-panel__badge">
             <span className="up-live-indicator"></span> Live Civic Pulse
           </div>
-          <h3 className="up-right-panel__title">Mathura Metropolitan</h3>
+          <h3 className="up-right-panel__title">{metropolitanTitle}</h3>
           <p className="up-right-panel__sub">Live municipal telemetry and civic emergency hotlines</p>
         </div>
 
@@ -341,7 +393,7 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
         <div className="up-rp-action-card">
           <div className="up-rp-action-card__glow"></div>
           <h4>Spotted an issue?</h4>
-          <p>Help Mathura stay clean and safe. Report potholes, waste, or broken streetlights in seconds.</p>
+          <p>Help {cityDisplayName} stay clean and safe. Report potholes, waste, or broken streetlights in seconds.</p>
           <button
             type="button"
             className="up-rp-cta-btn"
