@@ -80,10 +80,18 @@ const getReports = async (req, res) => {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const skip = (page - 1) * limit;
 
+  const filter = {};
+  if (req.query.status && req.query.status !== 'all') {
+    filter.status = req.query.status;
+  }
+  if (req.query.category && req.query.category !== 'all') {
+    filter.category = req.query.category;
+  }
+
   try {
     const [reports, total] = await Promise.all([
-      Report.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
-      Report.countDocuments()
+      Report.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Report.countDocuments(filter)
     ]);
 
     return res.status(200).json({
