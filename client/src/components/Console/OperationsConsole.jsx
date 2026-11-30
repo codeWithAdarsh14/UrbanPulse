@@ -6,6 +6,7 @@ import Sidebar from '../Layout/Sidebar';
 import TopBar from '../Layout/TopBar';
 import DashboardView from '../Dashboard/DashboardView';
 import SettingsModal from '../Settings/SettingsModal';
+import CommunityEventsView from '../Events/CommunityEventsView';
 import { fetchLiveCityAQI } from '../../services/aqiService';
 import '../../App.css';
 
@@ -284,39 +285,13 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
           )}
 
           {activeNav === 'events' && (
-            <div className="up-coming-soon">
-              <div className="up-coming-soon__glow"></div>
-              <div className="up-coming-soon__icon up-coming-soon__icon--cyan">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                  <line x1="16" y1="2" x2="16" y2="6" />
-                  <line x1="8" y1="2" x2="8" y2="6" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-              </div>
-              <span className="up-coming-soon__tag">Community Events</span>
-              <h2 className="up-coming-soon__title">Community Events</h2>
-              <p className="up-coming-soon__desc">
-                Organize and attend local cleanup drives, tree planting campaigns, and citizen townhalls.
-                Submit upcoming events to bring your neighborhood together.
-              </p>
-              <div className="up-coming-soon__actions">
-                <button
-                  type="button"
-                  className="up-btn up-btn--primary"
-                  onClick={() => setIsEventModalOpen(true)}
-                >
-                  + Report an Event
-                </button>
-                <button
-                  type="button"
-                  className="up-btn up-btn--secondary"
-                  onClick={() => setActiveNav('map')}
-                >
-                  Explore Map
-                </button>
-              </div>
-            </div>
+            <CommunityEventsView
+              userLocation={userLocation}
+              mapPinLocation={mapPinLocation}
+              onReportEventClick={() => setIsEventModalOpen(true)}
+              onExploreMapClick={() => setActiveNav('map')}
+              activeLocationName={activeLocationName}
+            />
           )}
 
           {activeNav === 'my-reports' && (
