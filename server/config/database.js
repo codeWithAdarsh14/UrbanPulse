@@ -16,6 +16,13 @@ if (rawDnsServers && rawDnsServers.trim()) {
   }
 }
 
+/**
+ * Establishes a Mongoose connection to MongoDB Atlas using MONGODB_URI (or MONGO_URI).
+ * Defaults the target database path to '/auth' when no database or '/urbanpulse' is specified,
+ * and scrubs connection details from thrown errors so credentials are never logged.
+ *
+ * @returns {Promise<typeof import('mongoose')>} Resolved Mongoose connection instance.
+ */
 const connectDB = async () => {
   const uri = process.env.MONGODB_URI || process.env.MONGO_URI;
 
@@ -36,6 +43,7 @@ const connectDB = async () => {
       }
     } catch (e) {
       // Keep direct URI
+      // URL parsing can fail on multi-host replica set connection strings
     }
 
     const conn = await mongoose.connect(targetUri);

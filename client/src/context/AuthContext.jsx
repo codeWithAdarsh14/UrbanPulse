@@ -3,6 +3,11 @@ import * as authService from '../services/authService';
 
 const AuthContext = createContext(null);
 
+/**
+ * Provides global authentication state (`user`, `isAuthenticated`, `loading`) and
+ * session actions (`login`, `register`, `logout`, `updateUser`) across the app.
+ * Hydrates optimistically from URL tokens or localStorage, then verifies with the API.
+ */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -19,6 +24,7 @@ export function AuthProvider({ children }) {
     // 2. Check local storage session
     const current = authService.getCurrentUser();
     if (current && authService.isAuthenticated()) {
+      // Restore cached user immediately to avoid login flicker while verifying token
       setUser(current);
       // Verify session with backend asynchronously
       authService.verifySession().then((valid) => {
@@ -47,6 +53,9 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+/**
+ * Syncs React auth state and localStorage after profile updates.
+ */
   const updateUser = (updatedUser) => {
     setUser(updatedUser);
     try {
@@ -71,6 +80,9 @@ export function AuthProvider({ children }) {
   );
 }
 
+/**
+ * Hook to access the current authentication context; throws if used outside AuthProvider.
+ */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

@@ -4,8 +4,13 @@
  */
 const jwt = require('jsonwebtoken');
 
+// Must match the signing secret configured in auth.controller.js
 const JWT_SECRET = process.env.JWT_SECRET || 'urbanpulse_secure_jwt_secret_dev_2026';
 
+/**
+ * Express middleware that requires a valid Bearer JWT in the Authorization header.
+ * Attaches the decoded token payload to `req.user` on success, or responds with 401.
+ */
 exports.protect = (req, res, next) => {
   let token;
 
@@ -33,6 +38,12 @@ exports.protect = (req, res, next) => {
   }
 };
 
+/**
+ * Role-based authorization middleware factory; must be chained after `protect`
+ * so `req.user.role` is populated.
+ *
+ * @param {...string} roles - Allowed user roles for the route.
+ */
 exports.authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

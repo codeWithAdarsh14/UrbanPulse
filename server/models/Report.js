@@ -86,6 +86,7 @@ const reportSchema = new mongoose.Schema(
       default: 'active'
     },
 
+    // User IDs that have confirmed or disputed this report (each user may appear in at most one list)
     confirmations: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: 'User',
@@ -98,6 +99,7 @@ const reportSchema = new mongoose.Schema(
       default: []
     },
 
+    // Percentage (0-100) computed atomically in report.controller as confirmations / (confirmations + disputes) * 100
     confidenceScore: {
       type: Number,
       default: 0

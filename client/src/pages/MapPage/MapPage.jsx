@@ -4,6 +4,10 @@ import { fetchReports } from '../../services/reportService';
 import { formatDate, truncate } from '../../utils/formatters';
 import './MapPage.css';
 
+/**
+ * Public full-screen map page displaying a filterable sidebar of recent civic
+ * reports alongside the interactive `LiveMapPreview` viewport.
+ */
 export default function MapPage({ onBackToHome, onNavigate }) {
   const [reports, setReports] = useState([]);
   const [selectedIssue, setSelectedIssue] = useState(null);

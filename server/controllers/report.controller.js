@@ -42,6 +42,7 @@ const createReport = async (req, res) => {
       status: status || 'active'
     };
 
+    // Attach creator reference when the request was authenticated by auth middleware
     if (req.user && (req.user.id || req.user._id)) {
       reportData.createdBy = req.user.id || req.user._id;
     }
@@ -80,6 +81,7 @@ const getReports = async (req, res) => {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
   const skip = (page - 1) * limit;
 
+  // Build dynamic filter; ignore 'all' sentinel values sent by UI filter controls
   const filter = {};
   if (req.query.status && req.query.status !== 'all') {
     filter.status = req.query.status;
@@ -144,6 +146,7 @@ const getNearbyReports = async (req, res) => {
   }
 
   try {
+    // $near relies on the 2dsphere index on Report.location and expects [longitude, latitude] order
     const reports = await Report.find({
       location: {
         $near: {
@@ -178,6 +181,7 @@ const getNearbyReports = async (req, res) => {
 const getReportById = async (req, res) => {
   const { id } = req.params;
 
+  // Reject malformed report IDs upfront rather than catching Mongoose CastErrors
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({
       status: 'error',
@@ -220,6 +224,7 @@ const getReportById = async (req, res) => {
 const confirmReport = async (req, res) => {
   const { id } = req.params;
 
+  // Reject malformed report IDs upfront rather than catching Mongoose CastErrors
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({
       status: 'error',
@@ -272,6 +277,8 @@ const confirmReport = async (req, res) => {
     }
 
     // Atomic update preventing concurrent race conditions
+    // Uses an aggregation pipeline update so array append and confidenceScore recalculation
+    // execute as a single atomic write; $ne filter guards reject simultaneous duplicate/conflicting votes
     const updated = await Report.findOneAndUpdate(
       {
         _id: reportObjectId,
@@ -363,6 +370,7 @@ const confirmReport = async (req, res) => {
 const disputeReport = async (req, res) => {
   const { id } = req.params;
 
+  // Reject malformed report IDs upfront rather than catching Mongoose CastErrors
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(400).json({
       status: 'error',
@@ -415,6 +423,8 @@ const disputeReport = async (req, res) => {
     }
 
     // Atomic update preventing concurrent race conditions
+    // Uses an aggregation pipeline update so array append and confidenceScore recalculation
+    // execute as a single atomic write; $ne filter guards reject simultaneous duplicate/conflicting votes
     const updated = await Report.findOneAndUpdate(
       {
         _id: reportObjectId,

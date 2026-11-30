@@ -116,6 +116,7 @@ export async function searchLocationsAcrossIndia(query, signal) {
     });
 
     // Merge without duplicates
+    // Skip Nominatim hits within ~0.005 deg (~500m) of an existing hub match
     const combined = [...localMatches];
     remoteResults.forEach((r) => {
       if (!combined.some((c) => Math.abs(c.latitude - r.latitude) < 0.005 && Math.abs(c.longitude - r.longitude) < 0.005)) {
@@ -138,6 +139,7 @@ export async function searchLocationsAcrossIndia(query, signal) {
  */
 export async function reverseGeocodeLocation(latitude, longitude) {
   // Check if near any predefined popular hub
+  // Snaps within ~0.03 deg (~3km) before falling back to Nominatim reverse geocoding
   for (const hub of POPULAR_INDIAN_HUBS) {
     if (Math.abs(latitude - hub.latitude) < 0.03 && Math.abs(longitude - hub.longitude) < 0.03) {
       return hub.name;
