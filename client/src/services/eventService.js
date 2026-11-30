@@ -3,6 +3,13 @@
  */
 import { request } from './api';
 
+/**
+ * Fetches paginated community events, optionally filtered by category.
+ * Ignores the `'all'` sentinel value so all categories are returned.
+ *
+ * @param {{ page?: number, limit?: number, category?: string }} [options]
+ * @returns {Promise<{ events: Array<Object>, pagination: Object }>}
+ */
 export async function fetchEvents({ page = 1, limit = 20, category } = {}) {
   const params = new URLSearchParams({ page, limit });
   if (category && category !== 'all') params.append('category', category);
@@ -14,12 +21,26 @@ export async function fetchEvents({ page = 1, limit = 20, category } = {}) {
   };
 }
 
+/**
+ * Fetches events within a given radius (metres) around `[longitude, latitude]`.
+ *
+ * @param {number} longitude
+ * @param {number} latitude
+ * @param {number} [radius=5000]
+ * @returns {Promise<Array<Object>>}
+ */
 export async function fetchNearbyEvents(longitude, latitude, radius = 5000) {
   const params = new URLSearchParams({ longitude, latitude, radius });
   const res = await request(`/api/events/nearby?${params.toString()}`);
   return res.data || [];
 }
 
+/**
+ * Computes summary event counts (total and upcoming/ongoing) from the latest 50 events.
+ * Falls back to zeroed metrics on request failure so dashboard widgets remain resilient.
+ *
+ * @returns {Promise<{ total: number, upcoming: number }>}
+ */
 export async function fetchRealEventMetrics() {
   try {
     const res = await request('/api/events?limit=50');

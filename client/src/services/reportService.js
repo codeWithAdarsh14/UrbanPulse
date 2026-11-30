@@ -3,6 +3,13 @@
  */
 import { request } from './api';
 
+/**
+ * Fetches paginated civic reports with optional status and category filters.
+ * Ignores `'all'` sentinel values so unfiltered results are returned.
+ *
+ * @param {{ page?: number, limit?: number, status?: string, category?: string }} [options]
+ * @returns {Promise<{ reports: Array<Object>, pagination: Object }>}
+ */
 export async function fetchReports({ page = 1, limit = 20, status, category } = {}) {
   const params = new URLSearchParams({ page, limit });
   if (status && status !== 'all') params.append('status', status);
@@ -15,12 +22,26 @@ export async function fetchReports({ page = 1, limit = 20, status, category } = 
   };
 }
 
+/**
+ * Fetches civic reports within a given radius (metres) of `[longitude, latitude]`.
+ *
+ * @param {number} longitude
+ * @param {number} latitude
+ * @param {number} [radius=5000]
+ * @returns {Promise<Array<Object>>}
+ */
 export async function fetchNearbyReports(longitude, latitude, radius = 5000) {
   const params = new URLSearchParams({ longitude, latitude, radius });
   const res = await request(`/api/reports/nearby?${params.toString()}`);
   return res.data || [];
 }
 
+/**
+ * Fetches a single report document by its ID.
+ *
+ * @param {string} id - Report ObjectId.
+ * @returns {Promise<Object>}
+ */
 export async function fetchReportById(id) {
   const res = await request(`/api/reports/${id}`);
   return res.data;
@@ -67,6 +88,7 @@ export async function fetchRealReportMetrics() {
     const categoriesSet = new Set(reports.map((r) => r.category).filter(Boolean));
 
     // Approximate active wards based on coordinates clustering
+    // Rounds coordinates to 2 decimal places (~1.1km grid cells) to estimate distinct areas
     const wardsSet = new Set(
       reports
         .map((r) => {
