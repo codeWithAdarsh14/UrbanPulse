@@ -1,0 +1,87 @@
+/* Notification History Section Styles */
+.up-notif-hist-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.up-notif-hist-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px;
+  background: rgba(15, 21, 41, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94A3B8;
+}
+
+.up-notif-hist-count {
+  background: rgba(148, 163, 184, 0.14);
+  color: #CBD5E1;
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border-radius: 9999px;
+}
+
+.up-notif-hist-chip {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(148, 163, 184, 0.14);
+  color: #CBD5E1;
+}
+
+.up-notif-hist-item {
+  opacity: 0.78;
+}
+
+.up-notif-hist-item:hover {
+  opacity: 1;
+}
+
+.up-notif-hist-loading {
+  padding: 20px;
+  text-align: center;
+  color: #94A3B8;
+  font-size: 0.82rem;
+}
+
+/* Filter tabs inside NotificationPopUp header */
+.up-notif-pop-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: rgba(17, 23, 43, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.up-notif-pop-tab {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94A3B8;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.up-notif-pop-tab:hover {
+  color: #F8FAFC;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.up-notif-pop-tab.active {
+  background: rgba(120, 56, 245, 0.25);
+  border-color: rgba(120, 56, 245, 0.5);
+  color: #E9D5FF;
+}

@@ -101,20 +101,10 @@ export async function createReport(reportData) {
  * @returns {Promise<Object>} Created event object
  */
 export async function createEvent(eventData) {
-  // Public submission endpoint; uses fetch directly without requiring an auth token
-  const response = await fetch('/api/events', {
+  const result = await request('/api/events', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
     body: JSON.stringify(eventData),
   });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(result.message || `Failed to submit event (${response.status})`);
-  }
 
   return result.data;
 }

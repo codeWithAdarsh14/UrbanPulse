@@ -6,15 +6,19 @@
 
 // Load environment variables from .env before importing modules that depend on them
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 
 const { connectDB } = require('./config/database');
+const { initRealtimeServer } = require('./services/realtime.service');
 const healthRoutes = require('./routes/health.routes');
 const reportRoutes = require('./routes/report.routes');
 const eventRoutes = require('./routes/event.routes');
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
+const notificationHistoryRoutes = require('./routes/notificationHistory.routes');
+const notificationRoutes = require('./routes/notification.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -50,6 +54,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/notifications/history', notificationHistoryRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Root route
 app.get('/', (req, res) => {
@@ -80,11 +86,13 @@ app.use((err, req, res, next) => {
 
 // Start listening only after a successful database connection
 // Guard with require.main === module so importing { app } in tests does not bind a port
+const httpServer = http.createServer(app);
+initRealtimeServer(httpServer, allowedOrigins);
 let server;
 if (require.main === module) {
   connectDB()
     .then(() => {
-      server = app.listen(PORT, '127.0.0.1', () => {
+      server = httpServer.listen(PORT, '127.0.0.1', () => {
         console.log(`UrbanPulse Server running on http://localhost:${PORT}`);
         console.log(`Health endpoint available at http://localhost:${PORT}/api/health`);
       });
@@ -95,4 +103,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { app, server };
+module.exports = { app, server, httpServer };

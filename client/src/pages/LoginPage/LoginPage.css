@@ -95,7 +95,7 @@
   pointer-events: none;
 }
 
-.up-input {
+.up-input-wrap .up-input {
   width: 100%;
   height: 46px;
   background: var(--up-surface);
@@ -107,13 +107,13 @@
   transition: all 0.2s ease;
 }
 
-.up-input:focus {
+.up-input-wrap .up-input:focus {
   border-color: var(--up-accent);
   box-shadow: 0 0 12px var(--up-accent-soft);
   outline: none;
 }
 
-.up-input--with-toggle {
+.up-input-wrap .up-input--with-toggle {
   padding-right: 42px;
 }
 

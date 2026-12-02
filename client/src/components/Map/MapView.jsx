@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import { fetchNearbyReports, fetchNearbyEvents } from '../../services/api';
+import { fetchReportById } from '../../services/reportService';
 import {
   userLocationIcon,
   reportIcon,
@@ -166,6 +167,7 @@ export default function MapView({
   onLocationNameChange,
   lastSubmittedReport,
   lastSubmittedEvent,
+  focusReportRequest,
   focusSearchTrigger,
   onNavigate,
   onLoginClick,
@@ -233,6 +235,9 @@ export default function MapView({
   const isProgrammaticMoveRef = useRef(false);
   const fetchSeqRef = useRef(0);
   const lastFetchedPosRef = useRef(null);
+  const hasFocusedReportRef = useRef(Boolean(focusReportRequest?.id));
+  const markerRefs = useRef({});
+  const pendingFocusPopupRef = useRef(null);
 
   const toggleSpiderfy = useCallback((groupId) => {
     setSpiderfiedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -337,6 +342,61 @@ export default function MapView({
     }
   }, [lastSubmittedEvent]);
 
+  /* ── Center map directly on an issue when "Center on Map" is clicked ── */
+  useEffect(() => {
+    hasFocusedReportRef.current = Boolean(focusReportRequest?.id);
+    if (!focusReportRequest?.id) return;
+
+    let cancelled = false;
+
+    const applyCenter = (targetReport) => {
+      if (!targetReport) return;
+      setReports((prev) => {
+        if (prev.some((r) => String(r._id) === String(targetReport._id))) return prev;
+        return [targetReport, ...prev];
+      });
+
+      if (
+        targetReport.location?.coordinates &&
+        targetReport.location.coordinates.length === 2
+      ) {
+        const [lng, lat] = targetReport.location.coordinates;
+        pendingFocusPopupRef.current = {
+          id: String(targetReport._id),
+          ts: focusReportRequest.ts,
+        };
+        isProgrammaticMoveRef.current = true;
+        setActiveFilter('all');
+        setMapCenter([lat, lng]);
+        setMapZoom(16);
+        setGeoLoading(false);
+        loadNearbyData({ latitude: lat, longitude: lng });
+      }
+    };
+
+    if (
+      focusReportRequest.report &&
+      typeof focusReportRequest.lat === 'number' &&
+      typeof focusReportRequest.lng === 'number'
+    ) {
+      applyCenter(focusReportRequest.report);
+      return;
+    }
+
+    (async () => {
+      try {
+        const targetReport = await fetchReportById(focusReportRequest.id);
+        if (cancelled || !targetReport) return;
+        applyCenter(targetReport);
+      } catch (err) {
+        console.warn('Unable to center issue on map:', err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [focusReportRequest, loadNearbyData]);
   /* ── Synchronize report vote updates reactively ── */
   const handleReportVoteSuccess = useCallback((updatedReport) => {
     if (!updatedReport || !updatedReport._id) return;
@@ -361,14 +421,16 @@ export default function MapView({
           isDevOverride: true,
         };
         setUserLocation(devLoc);
-        setMapCenter([devLoc.latitude, devLoc.longitude]);
-        setMapZoom(14);
+        if (!hasFocusedReportRef.current) {
+          setMapCenter([devLoc.latitude, devLoc.longitude]);
+          setMapZoom(14);
+          loadNearbyData(devLoc);
+          if (onLocationNameChange) {
+            onLocationNameChange('Mathura, UP');
+          }
+        }
         setGeoLoading(false);
         setGeoError(null);
-        loadNearbyData(devLoc);
-        if (onLocationNameChange) {
-          onLocationNameChange('Mathura, UP');
-        }
       });
       return;
     }
@@ -389,11 +451,13 @@ export default function MapView({
       async ({ coords: { latitude, longitude, accuracy } }) => {
         const loc = { latitude, longitude, accuracy: accuracy || 25, isDevOverride: false };
         setUserLocation(loc);
-        setMapCenter([latitude, longitude]);
-        setMapZoom(14);
+        if (!hasFocusedReportRef.current) {
+          setMapCenter([latitude, longitude]);
+          setMapZoom(14);
+          loadNearbyData(loc);
+        }
         setGeoLoading(false);
         setGeoError(null);
-        loadNearbyData(loc);
 
         try {
           const detectedName = await reverseGeocodeLocation(latitude, longitude);
@@ -611,6 +675,36 @@ export default function MapView({
   const visibleEvents = showEvents ? events : [];
   const totalVisible = visibleReports.length + visibleEvents.length;
   const reportGroups = groupReportsByProximity(visibleReports, 20);
+
+  // Open the target issue's marker popup exactly once after centering (auto-spiderfying clusters if needed)
+  useEffect(() => {
+    const pending = pendingFocusPopupRef.current;
+    if (!pending || !pending.id) return;
+
+    const targetId = pending.id;
+    const parentGroup = reportGroups.find(
+      (g) => g.reports.length > 1 && g.reports.some((r) => String(r._id) === targetId)
+    );
+
+    if (parentGroup && !spiderfiedGroups[parentGroup.id]) {
+      setSpiderfiedGroups((prev) => ({ ...prev, [parentGroup.id]: true }));
+      return;
+    }
+
+    const marker = markerRefs.current[targetId];
+    if (marker) {
+      const timer = setTimeout(() => {
+        if (pendingFocusPopupRef.current?.id !== targetId) return;
+        pendingFocusPopupRef.current = null;
+        try {
+          marker.openPopup();
+        } catch {
+          // Ignore if marker unmounted before timer fired
+        }
+      }, 280);
+      return () => clearTimeout(timer);
+    }
+  }, [reportGroups, spiderfiedGroups, focusReportRequest]);
 
   return (
     <div className="map-wrapper">
@@ -1067,11 +1161,18 @@ export default function MapView({
 
             if (!isGroup) {
               const report = group.reports[0];
+              const repId = String(report._id || '');
               return (
                 <Marker
                   key={`report-${report._id || `${lat}-${lng}`}`}
                   position={[lat, lng]}
                   icon={reportIcon}
+                  ref={(el) => {
+                    if (repId) {
+                      if (el) markerRefs.current[repId] = el;
+                      else delete markerRefs.current[repId];
+                    }
+                  }}
                 >
                   <Popup minWidth={240} maxWidth={320}>
                     <div className="popup-container">
@@ -1124,13 +1225,23 @@ export default function MapView({
                   </Marker>
                   {group.reports.map((report, idx) => {
                     const offset = spiderOffsets[idx];
+                    const repId = String(report._id || '');
                     return (
                       <Fragment key={`spider-${report._id || idx}`}>
                         <Polyline
                           positions={[[lat, lng], offset]}
                           pathOptions={{ color: '#ef4444', dashArray: '4 4', weight: 2, opacity: 0.6 }}
                         />
-                        <Marker position={offset} icon={createSpiderReportIcon(idx + 1)}>
+                        <Marker
+                          position={offset}
+                          icon={createSpiderReportIcon(idx + 1)}
+                          ref={(el) => {
+                            if (repId) {
+                              if (el) markerRefs.current[repId] = el;
+                              else delete markerRefs.current[repId];
+                            }
+                          }}
+                        >
                           <Popup minWidth={240} maxWidth={320}>
                             <div className="popup-container">
                               <div className="popup-header">

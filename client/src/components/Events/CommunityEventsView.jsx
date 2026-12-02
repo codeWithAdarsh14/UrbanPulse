@@ -106,6 +106,7 @@ export default function CommunityEventsView({
   onReportEventClick,
   onExploreMapClick,
   activeLocationName,
+  focusedEventId,
 }) {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -184,6 +185,20 @@ export default function CommunityEventsView({
           cityEvents = [];
         }
 
+        // 3b. Ensure notification-focused event is included even if outside current city radius
+        if (focusedEventId && !cityEvents.some((ev) => String(ev._id) === String(focusedEventId))) {
+          try {
+            const focusedRes = await fetch(`/api/events/${focusedEventId}`);
+            if (focusedRes.ok) {
+              const focusedJson = await focusedRes.json();
+              if (focusedJson?.data) {
+                cityEvents = [focusedJson.data, ...cityEvents];
+              }
+            }
+          } catch (focusErr) {
+            console.warn('Could not load focused event:', focusErr);
+          }
+        }
         // 4. Calculate distance from actual user GPS location (if available) and determine accurate date-based status
         const now = new Date();
 
@@ -264,7 +279,16 @@ export default function CommunityEventsView({
     return () => {
       isMounted = false;
     };
-  }, [userLocation, mapPinLocation, activeLocationName]);
+  }, [userLocation, mapPinLocation, activeLocationName, focusedEventId]);
+
+  // Scroll focused event card into view when navigated via notification
+  useEffect(() => {
+    if (!focusedEventId || loading) return;
+    const el = document.getElementById(`event-card-${focusedEventId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [focusedEventId, loading, events]);
 
   const formatDistance = (meters) => {
     if (meters === null || meters === undefined || isNaN(meters)) return null;
@@ -392,9 +416,22 @@ export default function CommunityEventsView({
                   .filter((e) => e.statusType !== 'past')
                   .map((ev) => {
                     const distLabel = formatDistance(ev.distanceMeters);
+                    const isFocused = focusedEventId && String(ev._id) === String(focusedEventId);
 
                     return (
-                      <div key={ev._id || ev.title} className="up-events-view__card">
+                      <div
+                        key={ev._id || ev.title}
+                        id={ev._id ? `event-card-${ev._id}` : undefined}
+                        className="up-events-view__card"
+                        style={
+                          isFocused
+                            ? {
+                                borderColor: '#22D3EE',
+                                boxShadow: '0 0 0 2px rgba(34, 211, 238, 0.35), 0 12px 30px rgba(34, 211, 238, 0.18)',
+                              }
+                            : undefined
+                        }
+                      >
                         <div className="up-events-view__card-accent" />
 
                         <div className="up-events-view__card-top">
@@ -463,11 +500,21 @@ export default function CommunityEventsView({
                   .filter((e) => e.statusType === 'past')
                   .map((ev) => {
                     const distLabel = formatDistance(ev.distanceMeters);
+                    const isFocused = focusedEventId && String(ev._id) === String(focusedEventId);
 
                     return (
                       <div
                         key={ev._id || ev.title}
+                        id={ev._id ? `event-card-${ev._id}` : undefined}
                         className="up-events-view__card up-events-view__card--past"
+                        style={
+                          isFocused
+                            ? {
+                                borderColor: '#22D3EE',
+                                boxShadow: '0 0 0 2px rgba(34, 211, 238, 0.35), 0 12px 30px rgba(34, 211, 238, 0.18)',
+                              }
+                            : undefined
+                        }
                       >
                         <div className="up-events-view__card-accent up-events-view__card-accent--past" />
 

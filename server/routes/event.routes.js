@@ -5,12 +5,13 @@
 const express = require('express');
 const router = express.Router();
 const eventController = require('../controllers/event.controller');
+const { protect } = require('../middleware/auth.middleware');
 
 // IMPORTANT: /nearby must be declared before /:id so Express does not
 // interpret the literal string "nearby" as a dynamic :id segment.
 
 // POST   /api/events            → create a new event
-router.post('/', eventController.createEvent);
+router.post('/', protect, eventController.createEvent);
 
 // GET    /api/events            → list events (paginated)
 router.get('/', eventController.getEvents);

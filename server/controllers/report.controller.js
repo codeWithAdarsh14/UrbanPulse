@@ -4,6 +4,7 @@
  */
 const mongoose = require('mongoose');
 const Report = require('../models/Report');
+const notificationService = require('../services/notification.service');
 
 // ---------------------------------------------------------------------------
 // POST /api/reports
@@ -50,6 +51,8 @@ const createReport = async (req, res) => {
     const report = new Report(reportData);
 
     const saved = await report.save();
+
+    await notificationService.notifyOnReportCreated(saved, req.user);
 
     return res.status(201).json({
       status: 'success',

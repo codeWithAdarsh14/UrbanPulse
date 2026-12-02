@@ -12,6 +12,8 @@ export default function TopBar({
   user,
   onOpenSettings,
   onLogout,
+  onNavigateToNotification,
+  reopenNotificationsSignal = 0,
 }) {
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -92,7 +94,12 @@ export default function TopBar({
         <ThemeToggle />
 
         {/* Notification Bell & Popover */}
-        <NotificationPopUp user={user} onOpenSettings={onOpenSettings} />
+        <NotificationPopUp
+          user={user}
+          onOpenSettings={onOpenSettings}
+          onNavigateToNotification={onNavigateToNotification}
+          reopenNotificationsSignal={reopenNotificationsSignal}
+        />
 
         {/* User avatar circle */}
         <div

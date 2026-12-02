@@ -34,42 +34,68 @@
   color: #FFFFFF;
 }
 
-.up-notification-popup-dot {
+.up-notification-popup-count {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   background: #EF4444;
-  border-radius: 50%;
-  border: 1.5px solid #11172B;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  border: 2px solid #0C1024;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.55);
+}
+
+.up-notification-popup-count-num {
+  position: relative;
+  z-index: 1;
 }
 
 .up-notification-popup-ping {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
+  inset: -2px;
+  border-radius: 9999px;
   background: #EF4444;
   animation: notifPulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
 @keyframes notifPulse {
-  0% { transform: scale(1); opacity: 0.8; }
-  70% { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
 .up-notification-popup-card {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 360px;
+  width: 390px;
+  max-width: calc(100vw - 24px);
   background: #11172B;
   border: 1px solid rgba(120, 56, 245, 0.35);
   border-radius: 16px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(120, 56, 245, 0.15);
-  z-index: 1000;
+  z-index: 1200;
   overflow: hidden;
   animation: notifPopSlideDown 0.22s ease-out;
   display: flex;
@@ -77,8 +103,15 @@
 }
 
 @keyframes notifPopSlideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .up-notif-pop-header {
@@ -86,7 +119,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 18px;
-  background: rgba(23, 29, 53, 0.8);
+  background: rgba(23, 29, 53, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -108,7 +141,7 @@
   border: 1px solid rgba(120, 56, 245, 0.4);
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 9999px;
 }
 
@@ -129,7 +162,7 @@
 }
 
 .up-notif-pop-list {
-  max-height: 380px;
+  max-height: 410px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -140,38 +173,46 @@
   text-align: center;
   color: #94A3B8;
   font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .up-notif-pop-item {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 13px 18px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, opacity 0.2s ease;
   position: relative;
 }
 
 .up-notif-pop-item:hover {
-  background: rgba(23, 29, 53, 0.6);
+  background: rgba(23, 29, 53, 0.75);
 }
 
 .up-notif-pop-item.unread {
-  background: rgba(120, 56, 245, 0.08);
+  background: rgba(120, 56, 245, 0.11);
+}
+
+.up-notif-pop-item.read {
+  opacity: 0.72;
+}
+
+.up-notif-pop-item.read:hover {
+  opacity: 0.95;
 }
 
 .up-notif-pop-item.unread::before {
   content: '';
   position: absolute;
   left: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 5px;
-  height: 5px;
+  top: 22px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--up-rose);
-  box-shadow: 0 0 6px var(--up-rose);
+  background: #22D3EE;
+  box-shadow: 0 0 8px #22D3EE;
 }
 
 .up-notif-pop-icon {
@@ -191,23 +232,57 @@
   border: 1px solid rgba(245, 138, 187, 0.3);
 }
 
+.up-notif-pop-icon--success-event,
+.up-notif-pop-icon--success-issue {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
 .up-notif-pop-icon--incident {
   background: rgba(239, 68, 68, 0.15);
   color: #EF4444;
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
-.up-notif-pop-icon--system {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
-}
-
 .up-notif-pop-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+}
+
+.up-notif-pop-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.up-notif-pop-type-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.up-notif-pop-type-chip--event {
+  background: rgba(34, 211, 238, 0.14);
+  color: #22D3EE;
+}
+
+.up-notif-pop-type-chip--success-event,
+.up-notif-pop-type-chip--success-issue {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34D399;
+}
+
+.up-notif-pop-type-chip--incident {
+  background: rgba(239, 68, 68, 0.14);
+  color: #F87171;
 }
 
 .up-notif-pop-heading {
@@ -217,16 +292,53 @@
   line-height: 1.35;
 }
 
+.up-notif-pop-item.unread .up-notif-pop-heading {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
 .up-notif-pop-desc {
-  font-size: 0.76rem;
+  font-size: 0.77rem;
   color: #94A3B8;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .up-notif-pop-time {
   font-size: 0.7rem;
   color: #64748B;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+.up-notif-pop-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+.up-notif-pop-action-link {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #22D3EE;
+}
+
+.up-notif-pop-single-read {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #CBD5E1;
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.up-notif-pop-single-read:hover {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #22D3EE;
 }
 
 .up-notif-pop-footer {
