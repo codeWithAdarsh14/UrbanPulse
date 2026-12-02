@@ -3,27 +3,27 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 9999;
+  z-index: 10100;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: 380px;
+  gap: 10px;
+  max-width: 400px;
   width: calc(100% - 48px);
   pointer-events: none;
 }
 
 .up-toast {
   pointer-events: auto;
-  background: rgba(17, 23, 43, 0.92);
+  background: rgba(15, 21, 42, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 4px solid #7838F5;
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(120, 56, 245, 0.15);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-left: 4px solid #22D3EE;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 24px rgba(34, 211, 238, 0.2);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   color: #F8FAFC;
@@ -44,29 +44,35 @@
 /* 3 Variants: success, error, info */
 .up-toast--success {
   border-left-color: #10B981;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 22px rgba(16, 185, 129, 0.22);
 }
 
 .up-toast--success .up-toast__icon {
-  color: #10B981;
-  background: rgba(16, 185, 129, 0.15);
+  color: #34D399;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
 .up-toast--error {
   border-left-color: #EF4444;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 22px rgba(239, 68, 68, 0.22);
 }
 
 .up-toast--error .up-toast__icon {
-  color: #EF4444;
-  background: rgba(239, 68, 68, 0.15);
+  color: #F87171;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
 .up-toast--info {
-  border-left-color: #7838F5;
+  border-left-color: #22D3EE;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 24px rgba(34, 211, 238, 0.22);
 }
 
 .up-toast--info .up-toast__icon {
-  color: #A855F7;
-  background: rgba(120, 56, 245, 0.15);
+  color: #22D3EE;
+  background: rgba(34, 211, 238, 0.16);
+  border: 1px solid rgba(34, 211, 238, 0.35);
 }
 
 .up-toast__icon {
@@ -85,10 +91,11 @@
 }
 
 .up-toast__message {
+  margin: 0;
   font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #F8FAFC;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #FFFFFF;
   word-break: break-word;
 }
 
