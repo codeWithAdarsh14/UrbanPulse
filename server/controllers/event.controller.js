@@ -4,6 +4,7 @@
  */
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
+const notificationService = require('../services/notification.service');
 
 // ---------------------------------------------------------------------------
 // POST /api/events
@@ -59,10 +60,13 @@ const createEvent = async (req, res) => {
       location,
       startDate: start,
       endDate: end,
-      image: image || null
+      image: image || null,
+      createdBy: (req.user && (req.user.id || req.user._id)) || null
     });
 
     const saved = await event.save();
+
+    await notificationService.notifyOnEventCreated(saved, req.user);
 
     return res.status(201).json({
       status: 'success',

@@ -1,89 +1,214 @@
 @import './landing.css';
 
 /* ============================================================
-   UrbanPulse 2.0 — Global Design System & Base Tokens
-   Theme: Dark Premium Civic-Tech SaaS
+   UrbanPulse — Complete Visual Theme Transformation
+   Light Mode: White + Pastel Pink Glassmorphism (Ref 1)
+   Dark Mode: Black + Neon Magenta Futuristic Glassmorphism (Ref 2)
    ============================================================ */
 
+/* ── DARK THEME (Ref 2: Black + Neon Magenta Futuristic Glassmorphism) ── */
+:root,
+[data-theme="dark"] {
+  /* Core Backgrounds & Surfaces */
+  --up-bg:                #030303;
+  --up-bg-secondary:      #080808;
+  --up-sidebar:           #080808;
+  --up-card:              #101010;
+  --up-surface:           #141416;
+  --up-surface-2:         #1a171d;
+  --up-elevated:          #161318;
+  --up-glass:             rgba(15, 10, 15, 0.88);
+  --up-glass-card:        rgba(16, 16, 18, 0.82);
+
+  /* Primary Neon Pink / Magenta Accents */
+  --up-accent:            #FF168B;
+  --up-accent-hover:      #F50087;
+  --up-accent-soft:       rgba(255, 22, 139, 0.16);
+  --up-accent-border:     rgba(255, 22, 139, 0.28);
+  --up-pink-hot:          #F50087;
+  --up-rose:              #FF4DA6;
+  --up-rose-soft:         rgba(255, 77, 166, 0.14);
+  --up-pink-soft:         #FF8CC8;
+  --up-glow:              rgba(255, 22, 139, 0.35);
+
+  /* Status Colors */
+  --up-green:             #10B981;
+  --up-green-bg:          rgba(16, 185, 129, 0.14);
+  --up-amber:             #F59E0B;
+  --up-amber-bg:          rgba(245, 158, 11, 0.14);
+  --up-red:               #EF4444;
+  --up-red-bg:            rgba(239, 68, 68, 0.14);
+  --up-blue:              #38BDF8;
+  --up-blue-bg:           rgba(56, 189, 248, 0.14);
+
+  /* Text Hierarchy */
+  --up-text:              #FFFFFF;
+  --up-text-2:            #B9AAB5;
+  --up-text-3:            #837480;
+  --up-text-muted:        #837480;
+  --up-text-h:            #FFFFFF;
+
+  /* Borders & Shadows */
+  --up-border:            rgba(255, 22, 139, 0.18);
+  --up-border-2:          rgba(255, 22, 139, 0.28);
+  --up-border-accent:     rgba(255, 22, 139, 0.45);
+
+  --up-shadow-sm:         0 2px 8px rgba(0, 0, 0, 0.8);
+  --up-shadow:            0 8px 24px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 22, 139, 0.12);
+  --up-shadow-md:         0 12px 36px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 22, 139, 0.18);
+  --up-shadow-lg:         0 20px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 22, 139, 0.25);
+  --up-shadow-glow:       0 0 25px rgba(255, 22, 139, 0.4);
+
+  /* Backward-compatibility aliases */
+  --text:                 var(--up-text);
+  --text-2:               var(--up-text-2);
+  --bg:                   var(--up-bg);
+  --bg-2:                 var(--up-sidebar);
+  --bg-3:                 var(--up-card);
+  --bg-4:                 var(--up-surface);
+  --border:               var(--up-border);
+  --border-2:             var(--up-border-2);
+  --accent:               var(--up-accent);
+  --accent-bg:            var(--up-accent-soft);
+  --accent-border:        var(--up-accent-border);
+  --code-bg:              var(--up-card);
+  --shadow:               var(--up-shadow);
+  --sans:                 var(--up-font);
+  --heading:              var(--up-font);
+  --mono:                 var(--up-font-mono);
+
+  /* Legacy landing variables */
+  --up-bg-deep:           #030303;
+  --up-bg-secondary-deep: #080808;
+  --up-card-hover:        #18151b;
+  --up-border-light:      rgba(255, 22, 139, 0.2);
+  --up-purple-primary:    #FF168B;
+  --up-purple-secondary:  #F50087;
+  --up-purple-glow:       rgba(255, 22, 139, 0.45);
+  --up-purple-soft:       rgba(255, 22, 139, 0.16);
+  --up-cyan-accent:       #FF4DA6;
+  --up-cyan-glow:         rgba(255, 77, 166, 0.4);
+  --up-cyan-soft:         rgba(255, 77, 166, 0.15);
+  --up-surface-var:       #141416;
+  --up-text-secondary:    #B9AAB5;
+  --up-text-muted-var:    #837480;
+  --up-glass-blur:        blur(16px);
+  --up-shadow-elevated:   0 20px 50px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 22, 139, 0.2);
+
+  color-scheme: dark;
+}
+
+/* ── LIGHT THEME (Ref 1: White + Pastel Pink Glassmorphism) ── */
+[data-theme="light"] {
+  /* Core Backgrounds & Surfaces */
+  --up-bg:                #FFF7FA;
+  --up-bg-secondary:      #FCEAF2;
+  --up-sidebar:           #FFFFFF;
+  --up-card:              #FFFFFF;
+  --up-surface:           #FFF0F6;
+  --up-surface-2:         #FCEAF2;
+  --up-elevated:          #FFFFFF;
+  --up-glass:             rgba(255, 255, 255, 0.78);
+  --up-glass-card:        rgba(255, 255, 255, 0.82);
+
+  /* Primary Pink Accents */
+  --up-accent:            #E83E96;
+  --up-accent-hover:      #F20B8B;
+  --up-accent-soft:       rgba(232, 62, 150, 0.1);
+  --up-accent-border:     rgba(232, 62, 150, 0.22);
+  --up-pink-hot:          #F20B8B;
+  --up-rose:              #F58ABB;
+  --up-rose-soft:         rgba(245, 138, 187, 0.18);
+  --up-pink-soft:         #FAD1E3;
+  --up-glow:              rgba(232, 62, 150, 0.25);
+
+  /* Status Colors */
+  --up-green:             #059669;
+  --up-green-bg:          rgba(5, 150, 105, 0.1);
+  --up-amber:             #D97706;
+  --up-amber-bg:          rgba(217, 119, 6, 0.1);
+  --up-red:               #DC2626;
+  --up-red-bg:            rgba(220, 38, 38, 0.1);
+  --up-blue:              #0284C7;
+  --up-blue-bg:           rgba(2, 132, 199, 0.1);
+
+  /* Text Hierarchy */
+  --up-text:              #29212A;
+  --up-text-2:            #81727C;
+  --up-text-3:            #A89BA4;
+  --up-text-muted:        #A89BA4;
+  --up-text-h:            #29212A;
+
+  /* Borders & Shadows */
+  --up-border:            rgba(232, 62, 150, 0.16);
+  --up-border-2:          rgba(232, 62, 150, 0.25);
+  --up-border-accent:     rgba(232, 62, 150, 0.35);
+
+  --up-shadow-sm:         0 2px 6px rgba(232, 62, 150, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --up-shadow:            0 8px 24px rgba(232, 62, 150, 0.09), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --up-shadow-md:         0 12px 36px rgba(232, 62, 150, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --up-shadow-lg:         0 20px 48px rgba(232, 62, 150, 0.16), 0 6px 16px rgba(0, 0, 0, 0.06);
+  --up-shadow-glow:       0 0 20px rgba(232, 62, 150, 0.2);
+
+  /* Backward-compatibility aliases */
+  --text:                 var(--up-text);
+  --text-2:               var(--up-text-2);
+  --bg:                   var(--up-bg);
+  --bg-2:                 var(--up-sidebar);
+  --bg-3:                 var(--up-card);
+  --bg-4:                 var(--up-surface);
+  --border:               var(--up-border);
+  --border-2:             var(--up-border-2);
+  --accent:               var(--up-accent);
+  --accent-bg:            var(--up-accent-soft);
+  --accent-border:        var(--up-accent-border);
+  --code-bg:              var(--up-surface);
+  --shadow:               var(--up-shadow);
+
+  /* Legacy landing variables */
+  --up-bg-deep:           #FFF7FA;
+  --up-bg-secondary-deep: #FCEAF2;
+  --up-card-hover:        #FFF0F6;
+  --up-border-light:      rgba(232, 62, 150, 0.18);
+  --up-purple-primary:    #E83E96;
+  --up-purple-secondary:  #F20B8B;
+  --up-purple-glow:       rgba(232, 62, 150, 0.25);
+  --up-purple-soft:       rgba(232, 62, 150, 0.1);
+  --up-cyan-accent:       #E83E96;
+  --up-cyan-glow:         rgba(232, 62, 150, 0.2);
+  --up-cyan-soft:         rgba(232, 62, 150, 0.1);
+  --up-surface-var:       #FCEAF2;
+  --up-text-secondary:    #81727C;
+  --up-text-muted-var:    #A89BA4;
+  --up-glass-blur:        blur(16px);
+  --up-shadow-elevated:   0 20px 50px rgba(232, 62, 150, 0.12), 0 4px 15px rgba(0, 0, 0, 0.04);
+
+  color-scheme: light;
+}
+
+/* ── Shared design tokens ── */
 :root {
-  /* ── Core Color Tokens ── */
-  --up-bg: #080B18;
-  --up-sidebar: #0C1024;
-  --up-card: #11172B;
-  --up-surface: #171D35;
-  --up-surface-2: #1D2545;
-  --up-surface-3: #242E54;
-
-  /* ── Accent & Vibrancy ── */
-  --up-accent: #7838F5;
-  --up-violet: #A855F7;
-  --up-cyan: #22D3EE;
-
-  /* ── Status Colors ── */
-  --up-green: #10B981;
-  --up-amber: #F59E0B;
-  --up-red: #EF4444;
-
-  /* ── Text Hierarchy ── */
-  --up-text: #F8FAFC;
-  --up-text-2: #94A3B8;
-  --up-text-3: #64748B;
-  --up-text-h: #F8FAFC;
-
-  /* ── Borders & Outlines ── */
-  --up-border: rgba(255, 255, 255, 0.06);
-  --up-border-2: rgba(255, 255, 255, 0.1);
-  --up-border-accent: rgba(120, 56, 245, 0.4);
-
-  /* ── Accent Soft Fills & Glows ── */
-  --up-accent-bg: rgba(120, 56, 245, 0.12);
-  --up-accent-border: rgba(120, 56, 245, 0.35);
-  --up-accent-glow: rgba(120, 56, 245, 0.3);
-  --up-violet-bg: rgba(168, 85, 247, 0.12);
-  --up-cyan-bg: rgba(34, 211, 238, 0.12);
-  --up-green-bg: rgba(16, 185, 129, 0.12);
-  --up-amber-bg: rgba(245, 158, 11, 0.12);
-  --up-red-bg: rgba(239, 68, 68, 0.12);
-
-  /* ── Shadows ── */
-  --up-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
-  --up-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
-  --up-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
-  --up-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
-  --up-shadow-glow: 0 0 30px rgba(120, 56, 245, 0.25);
-  --up-shadow-cyan: 0 0 30px rgba(34, 211, 238, 0.2);
-
-  /* ── Border Radii ── */
-  --up-r-xs: 4px;
-  --up-r-sm: 6px;
-  --up-r: 10px;
-  --up-r-md: 10px;
-  --up-r-lg: 14px;
-  --up-r-xl: 18px;
-  --up-r-2xl: 24px;
-  --up-r-full: 9999px;
-
-  /* ── Typography Fonts ── */
-  --up-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Typography */
+  --up-font:      'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --up-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* ── Backward-Compatibility Aliases ── */
-  --text: var(--up-text);
-  --text-2: var(--up-text-2);
-  --bg: var(--up-bg);
-  --bg-2: var(--up-sidebar);
-  --bg-3: var(--up-card);
-  --bg-4: var(--up-surface);
-  --border: var(--up-border);
-  --border-2: var(--up-border-2);
-  --accent: var(--up-accent);
-  --accent-bg: var(--up-accent-bg);
-  --accent-border: var(--up-accent-border);
-  --code-bg: var(--up-card);
-  --shadow: var(--up-shadow);
-  --sans: var(--up-font);
-  --heading: var(--up-font);
-  --mono: var(--up-font-mono);
+  /* Border Radii — generous modern SaaS rounding */
+  --up-r-xs:    4px;
+  --up-r-sm:    8px;
+  --up-r:       12px;
+  --up-r-md:    12px;
+  --up-r-lg:    16px;
+  --up-r-xl:    22px;
+  --up-r-2xl:   28px;
+  --up-r-full:  9999px;
+
+  /* Legacy radius aliases for landing.css */
+  --up-radius-sm:   8px;
+  --up-radius-md:   12px;
+  --up-radius-lg:   18px;
+  --up-radius-xl:   22px;
+  --up-radius-2xl:  28px;
+  --up-radius-full: 9999px;
 }
 
 /* ── Reset ── */
@@ -96,7 +221,7 @@
 html {
   font-size: 15px;
   background-color: var(--up-bg);
-  color-scheme: dark;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 body {
@@ -110,6 +235,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 #root {
@@ -138,13 +264,13 @@ p {
 }
 
 a {
-  color: var(--up-violet);
+  color: var(--up-accent);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 a:hover {
-  color: var(--up-cyan);
+  color: var(--up-rose);
 }
 
 button {
@@ -164,36 +290,24 @@ input, textarea, select {
   outline: none;
 }
 
-/* ── Custom Scrollbar (6px, dark track, accent thumb) ── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--up-sidebar);
-}
-
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--up-bg); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 56, 245, 0.4);
+  background: var(--up-accent-soft);
   border-radius: var(--up-r-full);
-  transition: background 0.2s ease;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--up-accent);
-}
-
+::-webkit-scrollbar-thumb:hover { background: var(--up-accent); }
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(120, 56, 245, 0.4) var(--up-sidebar);
+  scrollbar-color: var(--up-accent-soft) var(--up-bg);
 }
 
 /* ── Utility Classes ── */
 
-/* Glassmorphism Card */
+/* Glass Card */
 .up-glass {
-  background: rgba(17, 23, 43, 0.75);
+  background: var(--up-glass-card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--up-border);
@@ -202,23 +316,20 @@ input, textarea, select {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.up-glass:hover {
-  border-color: var(--up-border-2);
-}
-
+.up-glass:hover { border-color: var(--up-border-2); }
 .up-glass--interactive:hover {
   transform: translateY(-2px);
-  border-color: rgba(120, 56, 245, 0.4);
-  box-shadow: var(--up-shadow-lg), var(--up-shadow-glow);
+  border-color: var(--up-accent-border);
+  box-shadow: var(--up-shadow-lg);
 }
 
-/* Skeleton Animated Shimmer */
+/* Skeleton shimmer */
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.09) 37%,
-    rgba(255, 255, 255, 0.04) 63%
+    var(--up-surface) 25%,
+    var(--up-surface-2) 37%,
+    var(--up-surface) 63%
   );
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
@@ -226,28 +337,19 @@ input, textarea, select {
 }
 
 @keyframes skeleton-shimmer {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0 50%;
-  }
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
 }
 
 /* Spinners */
 @keyframes up-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .up-spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid rgba(120, 56, 245, 0.2);
+  width: 24px; height: 24px;
+  border: 3px solid var(--up-accent-soft);
   border-top-color: var(--up-accent);
   border-radius: 50%;
   animation: up-spin 0.8s linear infinite;
@@ -256,9 +358,8 @@ input, textarea, select {
 }
 
 .up-spinner-sm {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(120, 56, 245, 0.2);
+  width: 16px; height: 16px;
+  border: 2px solid var(--up-accent-soft);
   border-top-color: var(--up-accent);
   border-radius: 50%;
   animation: up-spin 0.8s linear infinite;
@@ -266,49 +367,25 @@ input, textarea, select {
   box-sizing: border-box;
 }
 
-/* ── CSS Animations ── */
+/* ── Animations ── */
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(120, 56, 245, 0.3);
-    border-color: rgba(120, 56, 245, 0.4);
-  }
-  50% {
-    box-shadow: 0 0 28px rgba(168, 85, 247, 0.6);
-    border-color: rgba(168, 85, 247, 0.8);
-  }
+  0%, 100% { box-shadow: 0 0 10px var(--up-glow); }
+  50%       { box-shadow: 0 0 22px var(--up-glow); }
 }
 
 @keyframes counter-up {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ── Prefers Reduced Motion ── */
