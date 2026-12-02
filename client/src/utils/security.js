@@ -5,7 +5,7 @@
 
 const RATE_LIMIT_KEY = 'up_auth_attempts';
 const MAX_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+const LOCKOUT_DURATION_MS = 10 * 60 * 1000; // 15 minutes
 
 /**
  * Gets remaining attempts and lockout state for client-side rate limiting

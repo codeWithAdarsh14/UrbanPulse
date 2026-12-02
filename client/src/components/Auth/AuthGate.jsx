@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { login, register } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
 import { getRateLimitStatus } from '../../utils/security';
 import './AuthGate.css';
 
 export default function AuthGate({ onLoginSuccess }) {
+  const { login, register } = useAuth();
   const [tab, setTab] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
