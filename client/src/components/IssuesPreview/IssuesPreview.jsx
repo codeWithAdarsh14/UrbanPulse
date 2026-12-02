@@ -134,7 +134,7 @@ export default function IssuesPreview({ onExploreMap }) {
                         <circle cx="12" cy="10" r="3" />
                       </svg>
                       <span>
-                        {coords ? `${coords[0].toFixed(3)}°E, ${coords[1].toFixed(3)}°N` : 'Mathura'}
+                        {coords ? `${coords[0].toFixed(3)}°E, ${coords[1].toFixed(3)}°N` : 'Area Landmark'}
                       </span>
                     </div>
 
