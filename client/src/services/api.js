@@ -14,6 +14,7 @@ export async function request(endpoint, options = {}) {
     ...options,
   };
 
+  // Attach stored JWT automatically unless the caller provided a custom Authorization header
   const token = localStorage.getItem('up_auth_token');
   if (token && !config.headers['Authorization']) {
     config.headers['Authorization'] = `Bearer ${token}`;
@@ -36,6 +37,7 @@ export async function request(endpoint, options = {}) {
 
     return data;
   } catch (err) {
+    // Distinguish transport/network errors (status 0) from server HTTP error responses
     if (!err.status) {
       err.status = 0;
       err.message = err.message || 'Network connection failed. Make sure the backend server is running.';
@@ -80,6 +82,7 @@ export async function fetchNearbyEvents(longitude, latitude, radius = 5000) {
 
 /**
  * Create and submit a new civic issue report
+ * Uses `request()` so the authenticated user's Bearer token is included automatically.
  * @param {Object} reportData - { title, description, category, location, images?, status? }
  * @returns {Promise<Object>} Created report object
  */

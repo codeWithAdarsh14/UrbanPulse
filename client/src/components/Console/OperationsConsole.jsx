@@ -25,7 +25,6 @@ function extractCityName(locationStr) {
   const parts = cleaned.split(',').map((p) => p.trim()).filter(Boolean);
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0];
-
   const filtered = parts.filter(
     (p) => !['india', 'bharat'].includes(p.toLowerCase())
   );
@@ -94,7 +93,7 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
   const [aqiData, setAqiData] = useState({
     aqi: null,
     category: 'Unavailable',
-    color: '#94A3B8',
+    color: 'var(--up-text-2)',
     gradient: '#64748B',
     barWidth: '0%',
     stationName: 'Mathura, UP',
@@ -107,6 +106,8 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
   const cityDisplayName = rawCity || 'Metropolitan Area';
   const metropolitanTitle = rawCity ? `${rawCity} Metropolitan` : 'Metropolitan Region';
 
+  // Poll live AQI telemetry whenever the active city changes and refresh every 10 minutes.
+  // Uses both AbortController and a monotonic request ID to discard stale responses on rapid switches.
   useEffect(() => {
     let isMounted = true;
     let inFlightController = null;
@@ -146,7 +147,7 @@ export default function OperationsConsole({ user, onLogout, onExitToLanding, onU
             ...prev,
             aqi: null,
             category: 'Unavailable',
-            color: '#94A3B8',
+            color: 'var(--up-text-2)',
             gradient: '#64748B',
             barWidth: '0%',
             stationName: targetLocation,

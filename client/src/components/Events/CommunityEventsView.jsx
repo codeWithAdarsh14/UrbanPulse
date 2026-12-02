@@ -199,7 +199,6 @@ export default function CommunityEventsView({
             console.warn('Could not load focused event:', focusErr);
           }
         }
-
         // 4. Calculate distance from actual user GPS location (if available) and determine accurate date-based status
         const now = new Date();
 

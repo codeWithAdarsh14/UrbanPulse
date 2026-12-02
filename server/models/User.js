@@ -93,6 +93,7 @@ userSchema.pre('save', async function () {
 userSchema.methods.comparePassword = async function (candidatePassword) {
   if (!this.password || !candidatePassword) return false;
   
+  // Check for standard bcrypt hash prefixes ($2a$ or $2b$) before falling back to legacy plaintext check
   if (this.password.startsWith('$2a$') || this.password.startsWith('$2b$')) {
     return await bcrypt.compare(candidatePassword, this.password);
   }
@@ -111,6 +112,7 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 // Safe JSON serialization (strip password and internal fields)
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
+  // Expose `id` alongside `_id` for client compatibility while omitting sensitive/internal fields
   obj.id = obj._id;
   delete obj.password;
   delete obj.__v;

@@ -1,3 +1,10 @@
+/**
+ * @fileoverview Entry point for the UrbanPulse Express API server.
+ * Configures middleware, mounts API route handlers, defines fallback/error
+ * middleware, and starts the HTTP listener after connecting to MongoDB.
+ */
+
+// Load environment variables from .env before importing modules that depend on them
 require('dotenv').config();
 const http = require('http');
 const express = require('express');
@@ -17,6 +24,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
+// Known frontend origins used during local development and production deployment
 const allowedOrigins = [
   process.env.CLIENT_URL,
   'http://localhost:5173',
@@ -27,13 +35,16 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: (origin, callback) => {
+    // Permit requests with no Origin header (e.g., curl, Postman) as well as listed origins
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
+    // Currently allows fallback origins so client integrations are not blocked across environments
     return callback(null, true);
   },
   credentials: true
 }));
+// Allow up to 50mb payloads for JSON and URL-encoded bodies (e.g., image uploads)
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
@@ -77,7 +88,6 @@ app.use((err, req, res, next) => {
 // Guard with require.main === module so importing { app } in tests does not bind a port
 const httpServer = http.createServer(app);
 initRealtimeServer(httpServer, allowedOrigins);
-
 let server;
 if (require.main === module) {
   connectDB()

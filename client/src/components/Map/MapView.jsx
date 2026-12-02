@@ -278,6 +278,7 @@ export default function MapView({
           : currentCenterRef.current);
       if (!loc || typeof loc.latitude !== 'number' || typeof loc.longitude !== 'number') return;
 
+      // Sequence token ensures only the latest in-flight nearby query updates state
       const currentSeq = ++fetchSeqRef.current;
       lastFetchedPosRef.current = { latitude: loc.latitude, longitude: loc.longitude };
 
@@ -396,7 +397,6 @@ export default function MapView({
       cancelled = true;
     };
   }, [focusReportRequest, loadNearbyData]);
-
   /* ── Synchronize report vote updates reactively ── */
   const handleReportVoteSuccess = useCallback((updatedReport) => {
     if (!updatedReport || !updatedReport._id) return;
@@ -510,6 +510,7 @@ export default function MapView({
       setCurrentCenter({ latitude, longitude });
       setCurrentZoom(zoom);
 
+      // Skip moveend refetch when the camera was moved programmatically (e.g. search selection)
       if (isProgrammaticMoveRef.current) {
         isProgrammaticMoveRef.current = false;
         return;
@@ -664,6 +665,7 @@ export default function MapView({
     GLA_CAMPUS_CENTER.latitude,
     GLA_CAMPUS_CENTER.longitude
   );
+  // Only render GLA campus landmarks when zoomed in (>=14) within 25 km of campus
   const showCampusLandmarks = distFromGLA <= 25 && currentZoom >= 14;
 
   /* ── Filtered data ── */
@@ -1172,7 +1174,7 @@ export default function MapView({
                     }
                   }}
                 >
-                  <Popup>
+                  <Popup minWidth={240} maxWidth={320}>
                     <div className="popup-container">
                       <div className="popup-header">
                         <h4 className="popup-title">{report.title}</h4>
