@@ -3,9 +3,7 @@
  * Verifies JWT tokens and enforces role-based access control.
  */
 const jwt = require('jsonwebtoken');
-
-// Must match the signing secret configured in auth.controller.js
-const JWT_SECRET = process.env.JWT_SECRET || 'urbanpulse_secure_jwt_secret_dev_2026';
+const { JWT_SECRET } = require('../config/jwt');
 
 /**
  * Express middleware that requires a valid Bearer JWT in the Authorization header.

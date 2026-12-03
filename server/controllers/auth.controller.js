@@ -4,10 +4,7 @@
  */
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-
-// Fallback secret is strictly for local development when JWT_SECRET is unset
-const JWT_SECRET = process.env.JWT_SECRET || 'urbanpulse_secure_jwt_secret_dev_2026';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const { JWT_SECRET, JWT_EXPIRES_IN } = require('../config/jwt');
 
 // Generate JWT token
 /**

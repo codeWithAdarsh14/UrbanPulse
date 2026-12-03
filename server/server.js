@@ -25,28 +25,34 @@ app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-// Known frontend origins used during local development and production deployment
+// Known frontend origins: production uses CLIENT_URL only; localhost origins are added in non-production
+const isProduction = process.env.NODE_ENV === 'production';
 const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-const allowedOrigins = [
-  ...envOrigins,
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:5174',
-];
+const devOrigins = isProduction
+  ? []
+  : [
+      'http://localhost:5173',
+      'http://localhost:5174',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:5174',
+    ];
+
+const allowedOrigins = [...new Set([...envOrigins, ...devOrigins])];
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Permit requests with no Origin header (e.g., curl, Postman) as well as listed origins
+    // Permit requests with no Origin header (e.g., health checks, curl, Postman) as well as listed origins
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-    // Currently allows fallback origins so client integrations are not blocked across environments
-    return callback(null, true);
+    if (!isProduction) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
   },
   credentials: true
 }));

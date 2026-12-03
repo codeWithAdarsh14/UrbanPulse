@@ -5,8 +5,7 @@
  */
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'urbanpulse_secure_jwt_secret_dev_2026';
+const { JWT_SECRET } = require('../config/jwt');
 
 let ioInstance = null;
 
@@ -23,7 +22,10 @@ function initRealtimeServer(httpServer, allowedOrigins = []) {
         if (!origin || allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(null, true);
+        if (process.env.NODE_ENV !== 'production') {
+          return callback(null, true);
+        }
+        return callback(new Error('Not allowed by CORS'));
       },
       credentials: true,
       methods: ['GET', 'POST'],

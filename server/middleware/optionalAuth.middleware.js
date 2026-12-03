@@ -4,8 +4,7 @@
  * securely derived from the verified token rather than trusting request body fields.
  */
 const jwt = require('jsonwebtoken');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'urbanpulse_secure_jwt_secret_dev_2026';
+const { JWT_SECRET } = require('../config/jwt');
 
 exports.optionalProtect = (req, res, next) => {
   const authHeader = req.headers.authorization;
