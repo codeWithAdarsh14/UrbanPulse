@@ -8,6 +8,7 @@ import {
   resetRateLimit,
   validateEmail,
 } from '../utils/security';
+import { buildApiUrl } from './api';
 
 export const TOKEN_KEY = 'up_auth_token';
 export const USER_KEY = 'up_auth_user';
@@ -77,7 +78,7 @@ export async function login({ email, password }) {
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const res = await fetch('/api/auth/login', {
+  const res = await fetch(buildApiUrl('/api/auth/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: normalizedEmail, password }),
@@ -130,7 +131,7 @@ export async function register({
 
   const normalizedEmail = email.trim().toLowerCase();
 
-  const res = await fetch('/api/auth/register', {
+  const res = await fetch(buildApiUrl('/api/auth/register'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -171,7 +172,7 @@ export async function getProfile() {
   const token = getAuthToken();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await fetch('/api/users/profile', {
+  const res = await fetch(buildApiUrl('/api/users/profile'), {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -201,7 +202,7 @@ export async function updateProfile(profileData) {
   const token = getAuthToken();
   if (!token) throw new Error('Not authenticated');
 
-  const res = await fetch('/api/users/profile', {
+  const res = await fetch(buildApiUrl('/api/users/profile'), {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -235,7 +236,7 @@ export async function verifySession() {
   if (!token) return false;
 
   try {
-    const res = await fetch('/api/auth/me', {
+    const res = await fetch(buildApiUrl('/api/auth/me'), {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -267,7 +268,7 @@ export function logout() {
   try {
     const token = getAuthToken();
     if (token) {
-      fetch('/api/auth/logout', {
+      fetch(buildApiUrl('/api/auth/logout'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {});

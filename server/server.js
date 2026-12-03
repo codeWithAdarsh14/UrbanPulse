@@ -21,17 +21,23 @@ const notificationHistoryRoutes = require('./routes/notificationHistory.routes')
 const notificationRoutes = require('./routes/notification.routes');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Middleware
 // Known frontend origins used during local development and production deployment
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
-  process.env.CLIENT_URL,
+  ...envOrigins,
   'http://localhost:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5174',
-].filter(Boolean);
+];
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -92,9 +98,10 @@ let server;
 if (require.main === module) {
   connectDB()
     .then(() => {
-      server = httpServer.listen(PORT, '127.0.0.1', () => {
-        console.log(`UrbanPulse Server running on http://localhost:${PORT}`);
-        console.log(`Health endpoint available at http://localhost:${PORT}/api/health`);
+      const host = process.env.HOST || '0.0.0.0';
+      server = httpServer.listen(PORT, host, () => {
+        console.log(`UrbanPulse Server running on http://${host}:${PORT}`);
+        console.log(`Health endpoint available at http://${host}:${PORT}/api/health`);
       });
     })
     .catch((err) => {

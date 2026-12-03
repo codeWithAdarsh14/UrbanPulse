@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { fetchNearbyEvents, fetchAllEvents } from '../../services/api';
+import { fetchNearbyEvents, fetchAllEvents, buildApiUrl } from '../../services/api';
 import { getDistanceMeters } from '../../utils/geoUtils';
 import { formatEventDateTime, truncate } from '../../utils/formatters';
 import { POPULAR_INDIAN_HUBS } from '../../services/geocoding';
@@ -188,7 +188,7 @@ export default function CommunityEventsView({
         // 3b. Ensure notification-focused event is included even if outside current city radius
         if (focusedEventId && !cityEvents.some((ev) => String(ev._id) === String(focusedEventId))) {
           try {
-            const focusedRes = await fetch(`/api/events/${focusedEventId}`);
+            const focusedRes = await fetch(buildApiUrl(`/api/events/${focusedEventId}`));
             if (focusedRes.ok) {
               const focusedJson = await focusedRes.json();
               if (focusedJson?.data) {

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { buildApiUrl } from '../../services/api';
 
 /**
  * useNearbyEvents Hook — Proximity Event Listener
@@ -14,7 +15,7 @@ export default function useNearbyEvents(user, addToast) {
 
     async function checkNearbyEvents() {
       try {
-        const res = await fetch('/api/events?limit=5');
+        const res = await fetch(buildApiUrl('/api/events?limit=5'));
         if (!res.ok) return;
         const json = await res.json();
         const events = json.data || [];

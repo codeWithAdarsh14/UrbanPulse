@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './DashboardView.css';
 import heroDarkCity from '../../assets/hero-dark-city.jpg';
+import { buildApiUrl } from '../../services/api';
 
 /**
  * Animated number counter component
@@ -138,8 +139,8 @@ export default function DashboardView({
       setLoading(true);
       try {
         const [reportsRes, eventsRes] = await Promise.all([
-          fetch('/api/reports?limit=50').catch(() => null),
-          fetch('/api/events?limit=20').catch(() => null)
+          fetch(buildApiUrl('/api/reports?limit=50')).catch(() => null),
+          fetch(buildApiUrl('/api/events?limit=20')).catch(() => null)
         ]);
 
         if (isMounted) {

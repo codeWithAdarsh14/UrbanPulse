@@ -3,6 +3,7 @@
  * Maintains an authenticated real-time socket connection for user-scoped notifications.
  */
 import { io } from 'socket.io-client';
+import { API_BASE_URL } from './api';
 
 let socket = null;
 let currentToken = null;
@@ -31,7 +32,7 @@ export function connectNotificationSocket(token) {
   }
 
   currentToken = token;
-  socket = io({
+  socket = io(API_BASE_URL || undefined, {
     path: '/socket.io',
     auth: { token },
     transports: ['websocket', 'polling'],

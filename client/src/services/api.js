@@ -1,6 +1,15 @@
 /**
- * API service for UrbanPulse frontend — Vite proxy /api -> http://127.0.0.1:5000
+ * API service for UrbanPulse frontend
+ * Uses VITE_API_URL in production and falls back to relative /api (Vite proxy) in development.
  */
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export function buildApiUrl(endpoint) {
+  if (!endpoint) return API_BASE_URL;
+  if (/^https?:\/\//i.test(endpoint)) return endpoint;
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
 
 /**
  * Generic request helper with automatic Authorization header
@@ -21,7 +30,7 @@ export async function request(endpoint, options = {}) {
   }
 
   try {
-    const res = await fetch(endpoint, config);
+    const res = await fetch(buildApiUrl(endpoint), config);
     const contentType = res.headers.get('content-type') || '';
     const isJson = contentType.includes('application/json');
 
@@ -53,7 +62,7 @@ export async function request(endpoint, options = {}) {
  * @param {number} [radius=5000] - in metres
  */
 export async function fetchNearbyReports(longitude, latitude, radius = 5000) {
-  const url = `/api/reports/nearby?longitude=${longitude}&latitude=${latitude}&radius=${radius}`;
+  const url = buildApiUrl(`/api/reports/nearby?longitude=${longitude}&latitude=${latitude}&radius=${radius}`);
   const response = await fetch(url);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -70,7 +79,7 @@ export async function fetchNearbyReports(longitude, latitude, radius = 5000) {
  * @param {number} [radius=5000] - in metres
  */
 export async function fetchNearbyEvents(longitude, latitude, radius = 5000) {
-  const url = `/api/events/nearby?longitude=${longitude}&latitude=${latitude}&radius=${radius}`;
+  const url = buildApiUrl(`/api/events/nearby?longitude=${longitude}&latitude=${latitude}&radius=${radius}`);
   const response = await fetch(url);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -115,7 +124,7 @@ export async function createEvent(eventData) {
  * @param {number} [limit=50]
  */
 export async function fetchAllReports(page = 1, limit = 50) {
-  const url = `/api/reports?page=${page}&limit=${limit}`;
+  const url = buildApiUrl(`/api/reports?page=${page}&limit=${limit}`);
   const response = await fetch(url);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -131,7 +140,7 @@ export async function fetchAllReports(page = 1, limit = 50) {
  * @param {number} [limit=20]
  */
 export async function fetchAllEvents(page = 1, limit = 20) {
-  const url = `/api/events?page=${page}&limit=${limit}`;
+  const url = buildApiUrl(`/api/events?page=${page}&limit=${limit}`);
   const response = await fetch(url);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
