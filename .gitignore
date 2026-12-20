@@ -35,3 +35,9 @@ lerna-debug.log*
 *.sw?
 .DS_Store
 Thumbs.db
+
+# Temporary development files
+map-changes.txt
+operations-diff.txt
+scratch/
+urbanpulse-code-report.txt

@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+tests
+*.log
+.git
+.wrangler
+Dockerfile
+.dockerignore
+wrangler.jsonc
+worker.js
